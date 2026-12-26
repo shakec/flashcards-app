@@ -29,3 +29,10 @@
 - Implement create, edit, and delete card actions with delegated events and unique `cardId` values.
 - Trap modal focus, close on Escape, and return focus to the opener.
 - Apply a CSS 3D flip animation to `.card` when `.is-flipped` is toggled.
+
+## Study Mode + Navigation
+- Buttons: Flip, Previous, Next, Shuffle.
+- Entering study mode selects the requested deck, resets its card index, and renders its current card.
+- Keyboard support while studying: Space (flip), ArrowLeft/Right (previous/next).
+- Exiting study mode removes its keyboard listener; switching decks also ends the active study session.
+- Optionally randomize order per session.

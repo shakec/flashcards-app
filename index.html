@@ -22,18 +22,20 @@
     </aside>
 
     <main id="cards">
-        <h2 id="deck-title">Starter</h2>
+        <h2 id="deck-title">Getting Started</h2>
         <div class="deck-toolbar" role="group" aria-label="Deck tools">
             <label class="search-field" for="card-search">
                 <span>Search this deck</span>
                 <input id="card-search" type="search" placeholder="Search cards">
             </label>
             <button class="tool-button" type="button">Shuffle</button>
+            <button id="enter-study-button" class="tool-button" type="button" data-study-mode="enter">Study</button>
+            <button id="exit-study-button" class="tool-button" type="button" data-study-mode="exit" hidden>Exit study</button>
             <button id="new-card-button" class="tool-button primary" type="button" data-card-action="create">New Card</button>
         </div>
 
         <div class="card-scene">
-            <article id="study-card" class="card" aria-label="Flashcard">
+            <article id="study-card" class="card" aria-label="Flashcard" tabindex="0">
                 <section class="card-face card-front" aria-labelledby="card-front-heading">
                     <h3 id="card-front-heading">Front</h3>
                     <p id="card-front">What would you like to learn?</p>
@@ -55,7 +57,7 @@
     </main>
 
     <footer>
-        <p>Use Previous and Next to browse. Flip to reveal the other side, or Shuffle to mix the deck.</p>
+        <p>Use Previous and Next to browse. In Study mode, Space flips and the arrow keys navigate.</p>
     </footer>
 </body>
 </html>

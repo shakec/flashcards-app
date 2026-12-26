@@ -22,6 +22,8 @@ const backText = document.querySelector("#card-back");
 const frontFace = document.querySelector(".card-front");
 const backFace = document.querySelector(".card-back");
 const newCardButton = document.querySelector("#new-card-button");
+const enterStudyButton = document.querySelector("#enter-study-button");
+const exitStudyButton = document.querySelector("#exit-study-button");
 const flipCardButton = document.querySelector("#flip-card-button");
 const previousCardButton = main.querySelector('[data-study-action="previous"]');
 const nextCardButton = main.querySelector('[data-study-action="next"]');
@@ -35,6 +37,7 @@ let decks = DEFAULT_DECKS.map((deck) => ({
 let activeDeckId = decks[0]?.id ?? null;
 let currentCardIndex = 0;
 let isFlipped = false;
+let studyModeCleanup = null;
 
 function renderDeckList() {
     deckList.replaceChildren();
@@ -83,6 +86,9 @@ function renderDeckList() {
 
 function renderDeckView() {
     const deck = decks.find((item) => item.id === activeDeckId);
+    enterStudyButton.disabled = !deck;
+    enterStudyButton.hidden = Boolean(studyModeCleanup);
+    exitStudyButton.hidden = !studyModeCleanup;
     if (!deck) {
         deckTitle.textContent = "No deck selected";
         return;
@@ -165,6 +171,9 @@ function selectDeck(deckId) {
     if (!decks.some((deck) => deck.id === deckId)) {
         return;
     }
+    if (studyModeCleanup) {
+        exitStudyMode(false);
+    }
     activeDeckId = deckId;
     currentCardIndex = 0;
     isFlipped = false;
@@ -176,6 +185,10 @@ async function createDeck() {
     const name = await openDeckNameModal();
     if (name === null) {
         return;
+    }
+
+    if (studyModeCleanup) {
+        exitStudyMode(false);
     }
 
     const deck = {
@@ -213,6 +226,10 @@ function deleteDeck(deckId) {
     const deck = decks.find((item) => item.id === deckId);
     if (!deck || !window.confirm(`Delete "${deck.name}" and its cards? This cannot be undone.`)) {
         return;
+    }
+
+    if (studyModeCleanup && deckId === activeDeckId) {
+        exitStudyMode(false);
     }
 
     decks = decks.filter((item) => item.id !== deckId);
@@ -301,12 +318,79 @@ function moveCard(direction) {
     renderStudyCard();
 }
 
+function flipCurrentCard() {
+    const deck = decks.find((item) => item.id === activeDeckId);
+    if (!deck?.cards[currentCardIndex]) {
+        return;
+    }
+
+    isFlipped = !isFlipped;
+    renderStudyCard();
+}
+
+function enterStudyMode(deckId) {
+    const deck = decks.find((item) => item.id === deckId);
+    if (!deck) {
+        return;
+    }
+
+    studyModeCleanup?.();
+    activeDeckId = deckId;
+    currentCardIndex = 0;
+    isFlipped = false;
+
+    const handleStudyKeydown = (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) {
+            return;
+        }
+        if (event.target instanceof Element && event.target.closest(
+            "dialog, input, textarea, select, button, a, [contenteditable='true']"
+        )) {
+            return;
+        }
+
+        if (event.code === "Space" || event.key === " ") {
+            event.preventDefault();
+            flipCurrentCard();
+        } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            moveCard(-1);
+        } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            moveCard(1);
+        }
+    };
+
+    window.addEventListener("keydown", handleStudyKeydown);
+    studyModeCleanup = () => window.removeEventListener("keydown", handleStudyKeydown);
+    render();
+    studyCard.focus();
+    appStatus.textContent = `Studying ${deck.name}.`;
+}
+
+function exitStudyMode(returnFocus = true) {
+    if (!studyModeCleanup) {
+        return;
+    }
+
+    studyModeCleanup();
+    studyModeCleanup = null;
+    isFlipped = false;
+    render();
+    appStatus.textContent = "Exited study mode.";
+    if (returnFocus) {
+        enterStudyButton.focus();
+    }
+}
+
 main.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) {
         return;
     }
 
-    const button = event.target.closest("button[data-card-action], button[data-study-action]");
+    const button = event.target.closest(
+        "button[data-card-action], button[data-study-action], button[data-study-mode]"
+    );
     if (!(button instanceof HTMLButtonElement) || !main.contains(button)) {
         return;
     }
@@ -322,8 +406,11 @@ main.addEventListener("click", (event) => {
     } else if (button.dataset.studyAction === "next") {
         moveCard(1);
     } else if (button.dataset.studyAction === "flip") {
-        isFlipped = !isFlipped;
-        renderStudyCard();
+        flipCurrentCard();
+    } else if (button.dataset.studyMode === "enter") {
+        enterStudyMode(activeDeckId);
+    } else if (button.dataset.studyMode === "exit") {
+        exitStudyMode();
     }
 });
 
