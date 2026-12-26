@@ -6,7 +6,7 @@
 - Search/filter within a deck by keyword.
 - Persist data using LocalStorage (decks, cards, last active deck).
 
-## BASE UI & LAYOUT
+## Base UI & Layout
 
 - Responsive layout uses CSS variables and a grid with a fixed-width desktop sidebar, fluid main area, and mobile stack without horizontal overflow.
 - Support light and dark system color preferences; provide visible keyboard focus styles for links and buttons.
@@ -15,3 +15,11 @@
 - Visually and accessibly highlight the selected deck; provide brief usage instructions in the footer.
 - Clean, readable UI.
 
+## Deck CRUD (Create/Read/Update/Delete)
+
+- Implement a deck-name modal for creating and renaming decks.
+- Use an in-memory array for deck state in this implementation phase; persistence is a later step.
+- Require a non-empty trimmed name.
+- Trap keyboard focus in the modal, close on Escape, and return focus to the opener when it closes.
+- Add deck to sidebar; select to switch active deck.
+- Edit deck name and delete deck (confirm dialog).

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flashcards App</title>
     <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <script type="module" src="app.js"></script>
 </head>
 <body>
     <header>
@@ -14,18 +14,15 @@
 
     <aside aria-labelledby="decks-heading">
         <h2 id="decks-heading">Decks</h2>
-        <button class="new-deck-button" type="button">New Deck</button>
+        <button id="new-deck-button" class="new-deck-button" type="button">New Deck</button>
         <nav aria-label="Flashcard decks">
-            <ul>
-                <li>
-                    <a class="deck-link" href="#cards" aria-current="page">Getting Started</a>
-                </li>
-            </ul>
+            <ul id="deck-list"></ul>
         </nav>
+        <p id="app-status" class="app-status" role="status" aria-live="polite"></p>
     </aside>
 
     <main id="cards">
-        <h2 id="deck-title">Getting Started</h2>
+        <h2 id="deck-title">Starter</h2>
         <div class="deck-toolbar" role="group" aria-label="Deck tools">
             <label class="search-field" for="card-search">
                 <span>Search this deck</span>
@@ -38,11 +35,11 @@
         <article class="flashcard" aria-label="Flashcard">
             <section aria-labelledby="card-front-heading">
                 <h3 id="card-front-heading">Front</h3>
-                <p>What would you like to learn?</p>
+                <p id="card-front">What would you like to learn?</p>
             </section>
             <section aria-labelledby="card-back-heading">
                 <h3 id="card-back-heading">Back</h3>
-                <p>Your answer goes here.</p>
+                <p id="card-back">Your answer goes here.</p>
             </section>
         </article>
 

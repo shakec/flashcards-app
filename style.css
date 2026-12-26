@@ -77,8 +77,16 @@ aside ul {
     list-style: none;
 }
 
+.deck-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem;
+}
+
 .deck-link {
     display: block;
+    min-width: 0;
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-card);
     text-decoration: none;
@@ -88,6 +96,32 @@ aside ul {
     color: var(--color-selected-text);
     background: var(--color-selected-deck);
     font-weight: 600;
+}
+
+.deck-actions {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.deck-action {
+    padding: 0.25rem;
+    color: var(--color-muted);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-size: 0.75rem;
+}
+
+.deck-action:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+
+.app-status {
+    min-height: 1.25em;
+    margin: var(--space-2) 0 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
 }
 
 a {
@@ -152,7 +186,7 @@ input[type="search"] {
     font: inherit;
 }
 
-input[type="search"]:focus-visible {
+input:focus-visible {
     outline: 3px solid var(--color-accent);
     outline-offset: 2px;
 }
@@ -180,6 +214,53 @@ input[type="search"]:focus-visible {
 
 .tool-button.primary:hover {
     filter: brightness(0.92);
+}
+
+.deck-dialog {
+    width: min(32rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+    padding: 0;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 25%);
+}
+
+.deck-dialog::backdrop {
+    background: rgb(10 15 25 / 58%);
+}
+
+.deck-dialog-form {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+}
+
+.deck-dialog-form h2 {
+    margin: 0;
+}
+
+.deck-dialog-form label {
+    font-weight: 600;
+}
+
+.deck-dialog-form input {
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-1) var(--space-2);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    font: inherit;
+}
+
+.deck-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
 }
 
 main {
