@@ -7,7 +7,6 @@
 - Persist data using LocalStorage (decks, cards, last active deck).
 
 ## Base UI & Layout
-
 - Responsive layout uses CSS variables and a grid with a fixed-width desktop sidebar, fluid main area, and mobile stack without horizontal overflow.
 - Support light and dark system color preferences; provide visible keyboard focus styles for links and buttons.
 - Include a "New Deck" button in the deck sidebar.
@@ -16,10 +15,17 @@
 - Clean, readable UI.
 
 ## Deck CRUD (Create/Read/Update/Delete)
-
 - Implement a deck-name modal for creating and renaming decks.
 - Use an in-memory array for deck state in this implementation phase; persistence is a later step.
 - Require a non-empty trimmed name.
 - Trap keyboard focus in the modal, close on Escape, and return focus to the opener when it closes.
 - Add deck to sidebar; select to switch active deck.
 - Edit deck name and delete deck (confirm dialog).
+
+## Card CRUD + Flip Animation
+- “New Card” button opens modal with “Front” and “Back” fields.
+- Keep cards in the in-memory deck array for this implementation phase.
+- List/preview cards in the deck and cycle through them in Study mode.
+- Implement create, edit, and delete card actions with delegated events and unique `cardId` values.
+- Trap modal focus, close on Escape, and return focus to the opener.
+- Apply a CSS 3D flip animation to `.card` when `.is-flipped` is toggled.

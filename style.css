@@ -245,7 +245,8 @@ input:focus-visible {
     font-weight: 600;
 }
 
-.deck-dialog-form input {
+.deck-dialog-form input,
+.deck-dialog-form textarea {
     width: 100%;
     min-width: 0;
     padding: var(--space-1) var(--space-2);
@@ -254,6 +255,11 @@ input:focus-visible {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     font: inherit;
+}
+
+.deck-dialog-form textarea {
+    min-height: 7rem;
+    resize: vertical;
 }
 
 .deck-dialog-actions {
@@ -272,29 +278,58 @@ main h2 {
     font-size: clamp(1.25rem, 3vw, 1.75rem);
 }
 
-article.flashcard {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
+.card-scene {
     max-width: 64rem;
-    margin: 0;
+    perspective: 1000px;
 }
 
-article section {
+.card {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.55s ease;
+}
+
+.card.is-flipped {
+    transform: rotateY(180deg);
+}
+
+.card-face {
+    display: flex;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    justify-content: center;
     min-width: 0;
+    min-height: 14rem;
     padding: clamp(var(--space-2), 3vw, var(--space-3));
     overflow-wrap: anywhere;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
+    backface-visibility: hidden;
 }
 
-article h3 {
+.card-back {
+    transform: rotateY(180deg);
+}
+
+.card h3 {
     margin-top: 0;
 }
 
-article p {
+.card p {
     margin-bottom: 0;
+}
+
+.card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    max-width: 64rem;
+    margin-top: var(--space-2);
+}
+
+.card-actions[hidden] {
+    display: none;
 }
 
 .card-controls {
@@ -304,6 +339,18 @@ article p {
     gap: var(--space-2);
     max-width: 64rem;
     margin: var(--space-3) 0 0;
+}
+
+.card-position {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
 }
 
 footer {
@@ -357,7 +404,10 @@ footer p {
         grid-column: 1 / -1;
     }
 
-    article.flashcard {
-        grid-template-columns: minmax(0, 1fr);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card {
+        transition: none;
     }
 }

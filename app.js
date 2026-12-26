@@ -1,10 +1,11 @@
 import { openDeckNameModal } from "./components/new-deck-modal.js";
+import { openCardModal } from "./components/new-card-modal.js";
 
 const DEFAULT_DECKS = [{
     id: "getting-started",
     name: "Getting Started",
     cards: [{
-        id: "welcome-card",
+        cardId: "welcome-card",
         front: "What would you like to learn?",
         back: "Your answer goes here."
     }]
@@ -13,8 +14,18 @@ const DEFAULT_DECKS = [{
 const deckList = document.querySelector("#deck-list");
 const newDeckButton = document.querySelector("#new-deck-button");
 const deckTitle = document.querySelector("#deck-title");
+const main = document.querySelector("main");
+const studyCard = document.querySelector("#study-card");
+const cardActions = document.querySelector("#card-actions");
 const frontText = document.querySelector("#card-front");
 const backText = document.querySelector("#card-back");
+const frontFace = document.querySelector(".card-front");
+const backFace = document.querySelector(".card-back");
+const newCardButton = document.querySelector("#new-card-button");
+const flipCardButton = document.querySelector("#flip-card-button");
+const previousCardButton = main.querySelector('[data-study-action="previous"]');
+const nextCardButton = main.querySelector('[data-study-action="next"]');
+const cardPosition = document.querySelector("#card-position");
 const appStatus = document.querySelector("#app-status");
 
 let decks = DEFAULT_DECKS.map((deck) => ({
@@ -22,6 +33,8 @@ let decks = DEFAULT_DECKS.map((deck) => ({
     cards: deck.cards.map((card) => ({ ...card }))
 }));
 let activeDeckId = decks[0]?.id ?? null;
+let currentCardIndex = 0;
+let isFlipped = false;
 
 function renderDeckList() {
     deckList.replaceChildren();
@@ -72,20 +85,75 @@ function renderDeckView() {
     const deck = decks.find((item) => item.id === activeDeckId);
     if (!deck) {
         deckTitle.textContent = "No deck selected";
-        frontText.textContent = "Create a deck to get started.";
-        backText.textContent = "Cards will appear here.";
         return;
     }
 
     deckTitle.textContent = deck.name;
-    const firstCard = deck.cards[0];
-    frontText.textContent = firstCard?.front ?? "This deck does not have any cards yet.";
-    backText.textContent = firstCard?.back ?? "Add a card to start studying.";
+}
+
+function renderCardActions(card) {
+    cardActions.replaceChildren();
+    cardActions.hidden = !card;
+    if (!card) {
+        return;
+    }
+
+    const editButton = document.createElement("button");
+    editButton.className = "tool-button";
+    editButton.type = "button";
+    editButton.textContent = "Edit Card";
+    editButton.dataset.cardAction = "edit";
+    editButton.dataset.cardId = card.cardId;
+    editButton.dataset.focusKey = `edit-card-${card.cardId}`;
+    editButton.setAttribute("aria-label", `Edit card ${currentCardIndex + 1}`);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "tool-button";
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete Card";
+    deleteButton.dataset.cardAction = "delete";
+    deleteButton.dataset.cardId = card.cardId;
+    deleteButton.setAttribute("aria-label", `Delete card ${currentCardIndex + 1}`);
+
+    cardActions.append(editButton, deleteButton);
+}
+
+function renderStudyCard() {
+    const deck = decks.find((item) => item.id === activeDeckId);
+    const cards = deck?.cards ?? [];
+    const card = cards[currentCardIndex];
+
+    isFlipped = Boolean(card) && isFlipped;
+    studyCard.classList.toggle("is-flipped", isFlipped);
+    flipCardButton.setAttribute("aria-pressed", String(isFlipped));
+    flipCardButton.setAttribute("aria-label", isFlipped ? "Show front" : "Show back");
+    frontFace.setAttribute("aria-hidden", String(isFlipped));
+    backFace.setAttribute("aria-hidden", String(!isFlipped));
+    previousCardButton.disabled = cards.length < 2;
+    nextCardButton.disabled = cards.length < 2;
+    flipCardButton.disabled = !card;
+
+    if (!card) {
+        currentCardIndex = 0;
+        frontText.textContent = deck
+            ? "This deck does not have any cards yet."
+            : "Create a deck to get started.";
+        backText.textContent = deck ? "Add a card to start studying." : "Cards will appear here.";
+        cardPosition.textContent = "No cards";
+        renderCardActions(null);
+        return;
+    }
+
+    frontText.textContent = card.front;
+    backText.textContent = card.back;
+    cardPosition.textContent = `Card ${currentCardIndex + 1} of ${cards.length}`;
+    renderCardActions(card);
 }
 
 function render() {
     renderDeckList();
     renderDeckView();
+    renderStudyCard();
 }
 
 function saveAndRender(statusMessage) {
@@ -98,6 +166,8 @@ function selectDeck(deckId) {
         return;
     }
     activeDeckId = deckId;
+    currentCardIndex = 0;
+    isFlipped = false;
     const deck = decks.find((item) => item.id === activeDeckId);
     saveAndRender(`Selected ${deck.name}.`);
 }
@@ -115,6 +185,8 @@ async function createDeck() {
     };
     decks = [...decks, deck];
     activeDeckId = deck.id;
+    currentCardIndex = 0;
+    isFlipped = false;
     saveAndRender(`Created ${name}.`);
 }
 
@@ -146,9 +218,114 @@ function deleteDeck(deckId) {
     decks = decks.filter((item) => item.id !== deckId);
     if (activeDeckId === deckId) {
         activeDeckId = decks[0]?.id ?? null;
+        currentCardIndex = 0;
+        isFlipped = false;
     }
     saveAndRender(`Deleted ${deck.name}.`);
 }
+
+function createUniqueCardId() {
+    let cardId;
+    do {
+        cardId = crypto.randomUUID();
+    } while (decks.some((deck) => deck.cards.some((card) => card.cardId === cardId)));
+    return cardId;
+}
+
+async function createCard() {
+    const deck = decks.find((item) => item.id === activeDeckId);
+    if (!deck) {
+        appStatus.textContent = "Create a deck before adding cards.";
+        return;
+    }
+
+    const cardText = await openCardModal();
+    if (!cardText) {
+        return;
+    }
+
+    const card = { cardId: createUniqueCardId(), ...cardText };
+    deck.cards.push(card);
+    currentCardIndex = deck.cards.length - 1;
+    isFlipped = false;
+    saveAndRender("Card created.");
+}
+
+async function editCard(cardId) {
+    const deck = decks.find((item) => item.id === activeDeckId);
+    const card = deck?.cards.find((item) => item.cardId === cardId);
+    if (!deck || !card) {
+        return;
+    }
+
+    const cardText = await openCardModal({
+        title: "Edit Card",
+        submitLabel: "Save changes",
+        front: card.front,
+        back: card.back
+    });
+    if (!cardText) {
+        return;
+    }
+
+    card.front = cardText.front;
+    card.back = cardText.back;
+    isFlipped = false;
+    saveAndRender("Card updated.");
+}
+
+function deleteCard(cardId) {
+    const deck = decks.find((item) => item.id === activeDeckId);
+    const cardIndex = deck?.cards.findIndex((item) => item.cardId === cardId) ?? -1;
+    if (cardIndex < 0 || !window.confirm("Delete this card? This cannot be undone.")) {
+        return;
+    }
+
+    deck.cards.splice(cardIndex, 1);
+    currentCardIndex = Math.min(currentCardIndex, deck.cards.length - 1);
+    currentCardIndex = Math.max(0, currentCardIndex);
+    isFlipped = false;
+    saveAndRender("Card deleted.");
+    newCardButton.focus();
+}
+
+function moveCard(direction) {
+    const deck = decks.find((item) => item.id === activeDeckId);
+    const cardCount = deck?.cards.length ?? 0;
+    if (cardCount < 2) {
+        return;
+    }
+
+    currentCardIndex = (currentCardIndex + direction + cardCount) % cardCount;
+    isFlipped = false;
+    renderStudyCard();
+}
+
+main.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+
+    const button = event.target.closest("button[data-card-action], button[data-study-action]");
+    if (!(button instanceof HTMLButtonElement) || !main.contains(button)) {
+        return;
+    }
+
+    if (button.dataset.cardAction === "create") {
+        void createCard();
+    } else if (button.dataset.cardAction === "edit") {
+        void editCard(button.dataset.cardId);
+    } else if (button.dataset.cardAction === "delete") {
+        deleteCard(button.dataset.cardId);
+    } else if (button.dataset.studyAction === "previous") {
+        moveCard(-1);
+    } else if (button.dataset.studyAction === "next") {
+        moveCard(1);
+    } else if (button.dataset.studyAction === "flip") {
+        isFlipped = !isFlipped;
+        renderStudyCard();
+    }
+});
 
 newDeckButton.addEventListener("click", () => {
     void createDeck();

@@ -29,24 +29,28 @@
                 <input id="card-search" type="search" placeholder="Search cards">
             </label>
             <button class="tool-button" type="button">Shuffle</button>
-            <button class="tool-button primary" type="button">New Card</button>
+            <button id="new-card-button" class="tool-button primary" type="button" data-card-action="create">New Card</button>
         </div>
 
-        <article class="flashcard" aria-label="Flashcard">
-            <section aria-labelledby="card-front-heading">
-                <h3 id="card-front-heading">Front</h3>
-                <p id="card-front">What would you like to learn?</p>
-            </section>
-            <section aria-labelledby="card-back-heading">
-                <h3 id="card-back-heading">Back</h3>
-                <p id="card-back">Your answer goes here.</p>
-            </section>
-        </article>
+        <div class="card-scene">
+            <article id="study-card" class="card" aria-label="Flashcard">
+                <section class="card-face card-front" aria-labelledby="card-front-heading">
+                    <h3 id="card-front-heading">Front</h3>
+                    <p id="card-front">What would you like to learn?</p>
+                </section>
+                <section class="card-face card-back" aria-labelledby="card-back-heading" aria-hidden="true">
+                    <h3 id="card-back-heading">Back</h3>
+                    <p id="card-back">Your answer goes here.</p>
+                </section>
+            </article>
+        </div>
 
+        <div id="card-actions" class="card-actions" role="group" aria-label="Current card actions" hidden></div>
         <div class="card-controls" role="group" aria-label="Card controls">
-            <button class="tool-button" type="button">Previous</button>
-            <button class="tool-button primary" type="button">Flip</button>
-            <button class="tool-button" type="button">Next</button>
+            <button class="tool-button" type="button" data-study-action="previous" disabled>Previous</button>
+            <button id="flip-card-button" class="tool-button primary" type="button" data-study-action="flip" aria-label="Show back" aria-pressed="false" disabled>Flip</button>
+            <button class="tool-button" type="button" data-study-action="next" disabled>Next</button>
+            <p id="card-position" class="card-position" aria-live="polite"></p>
         </div>
     </main>
 
