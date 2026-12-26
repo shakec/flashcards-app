@@ -4,8 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flashcards App</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
 </head>
 <body>
-    
+    <header>
+        <h1>Flashcards</h1>
+    </header>
+
+    <aside aria-labelledby="decks-heading">
+        <h2 id="decks-heading">Decks</h2>
+        <nav aria-label="Flashcard decks">
+            <ul>
+                <li><a href="#cards">Getting Started</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main id="cards">
+        <h2>Getting Started</h2>
+        <article aria-label="Flashcard">
+            <section aria-labelledby="question-heading">
+                <h3 id="question-heading">Question</h3>
+                <p>What would you like to learn?</p>
+            </section>
+            <section aria-labelledby="answer-heading">
+                <h3 id="answer-heading">Answer</h3>
+                <p>Your answer goes here.</p>
+            </section>
+        </article>
+    </main>
+
+    <footer>
+        <p>Flashcards App</p>
+    </footer>
 </body>
 </html>
