@@ -14,29 +14,47 @@
 
     <aside aria-labelledby="decks-heading">
         <h2 id="decks-heading">Decks</h2>
+        <button class="new-deck-button" type="button">New Deck</button>
         <nav aria-label="Flashcard decks">
             <ul>
-                <li><a href="#cards">Getting Started</a></li>
+                <li>
+                    <a class="deck-link" href="#cards" aria-current="page">Getting Started</a>
+                </li>
             </ul>
         </nav>
     </aside>
 
     <main id="cards">
-        <h2>Getting Started</h2>
-        <article aria-label="Flashcard">
-            <section aria-labelledby="question-heading">
-                <h3 id="question-heading">Question</h3>
+        <h2 id="deck-title">Getting Started</h2>
+        <div class="deck-toolbar" role="group" aria-label="Deck tools">
+            <label class="search-field" for="card-search">
+                <span>Search this deck</span>
+                <input id="card-search" type="search" placeholder="Search cards">
+            </label>
+            <button class="tool-button" type="button">Shuffle</button>
+            <button class="tool-button primary" type="button">New Card</button>
+        </div>
+
+        <article class="flashcard" aria-label="Flashcard">
+            <section aria-labelledby="card-front-heading">
+                <h3 id="card-front-heading">Front</h3>
                 <p>What would you like to learn?</p>
             </section>
-            <section aria-labelledby="answer-heading">
-                <h3 id="answer-heading">Answer</h3>
+            <section aria-labelledby="card-back-heading">
+                <h3 id="card-back-heading">Back</h3>
                 <p>Your answer goes here.</p>
             </section>
         </article>
+
+        <div class="card-controls" role="group" aria-label="Card controls">
+            <button class="tool-button" type="button">Previous</button>
+            <button class="tool-button primary" type="button">Flip</button>
+            <button class="tool-button" type="button">Next</button>
+        </div>
     </main>
 
     <footer>
-        <p>Flashcards App</p>
+        <p>Use Previous and Next to browse. Flip to reveal the other side, or Shuffle to mix the deck.</p>
     </footer>
 </body>
 </html>

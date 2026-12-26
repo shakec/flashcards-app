@@ -6,7 +6,10 @@
     --color-text: #20283a;
     --color-muted: #58647a;
     --color-accent: #315fc2;
+    --color-accent-text: #ffffff;
     --color-border: #d3dbea;
+    --color-selected-deck: #d8e3f9;
+    --color-selected-text: #24385e;
     --space-1: 0.5rem;
     --space-2: 1rem;
     --space-3: 1.5rem;
@@ -25,7 +28,7 @@ body {
         "header header"
         "sidebar main"
         "footer footer";
-    grid-template-columns: minmax(12rem, var(--sidebar-width)) minmax(0, 1fr);
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     min-height: 100vh;
     min-height: 100svh;
@@ -74,14 +77,109 @@ aside ul {
     list-style: none;
 }
 
+.deck-link {
+    display: block;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-card);
+    text-decoration: none;
+}
+
+.deck-link[aria-current="page"] {
+    color: var(--color-selected-text);
+    background: var(--color-selected-deck);
+    font-weight: 600;
+}
+
 a {
     color: var(--color-accent);
     overflow-wrap: anywhere;
 }
 
-a:focus-visible {
+button {
+    font: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
     outline: 3px solid var(--color-accent);
     outline-offset: 3px;
+}
+
+.new-deck-button {
+    width: 100%;
+    margin-bottom: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-card);
+    cursor: pointer;
+}
+
+.new-deck-button:hover {
+    filter: brightness(0.92);
+}
+
+.deck-toolbar {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) auto auto;
+    align-items: end;
+    gap: var(--space-2);
+    max-width: 64rem;
+    margin-bottom: var(--space-3);
+}
+
+.search-field {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-1);
+}
+
+.search-field span {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+input[type="search"] {
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-1) var(--space-2);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    font: inherit;
+}
+
+input[type="search"]:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.tool-button {
+    min-height: 2.75rem;
+    padding: var(--space-1) var(--space-2);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.tool-button:hover {
+    background: var(--color-sidebar);
+}
+
+.tool-button.primary {
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.tool-button.primary:hover {
+    filter: brightness(0.92);
 }
 
 main {
@@ -93,11 +191,12 @@ main h2 {
     font-size: clamp(1.25rem, 3vw, 1.75rem);
 }
 
-article {
+article.flashcard {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
     max-width: 64rem;
+    margin: 0;
 }
 
 article section {
@@ -117,6 +216,15 @@ article p {
     margin-bottom: 0;
 }
 
+.card-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    max-width: 64rem;
+    margin: var(--space-3) 0 0;
+}
+
 footer {
     grid-area: footer;
     color: var(--color-muted);
@@ -126,6 +234,22 @@ footer {
 
 footer p {
     margin: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --color-page: #121722;
+        --color-surface: #1b2432;
+        --color-sidebar: #17202c;
+        --color-text: #e8edf6;
+        --color-muted: #aab6c8;
+        --color-accent: #8aaeff;
+        --color-accent-text: #101a2b;
+        --color-border: #334155;
+        --color-selected-deck: #293b5a;
+        --color-selected-text: #e8edf6;
+    }
 }
 
 @media (max-width: 42rem) {
@@ -144,7 +268,15 @@ footer p {
         border-bottom: 1px solid var(--color-border);
     }
 
-    article {
+    .deck-toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-field {
+        grid-column: 1 / -1;
+    }
+
+    article.flashcard {
         grid-template-columns: minmax(0, 1fr);
     }
 }
