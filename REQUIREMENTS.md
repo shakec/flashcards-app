@@ -16,7 +16,7 @@
 
 ## Deck CRUD (Create/Read/Update/Delete)
 - Implement a deck-name modal for creating and renaming decks.
-- Use an in-memory array for deck state in this implementation phase; persistence is a later step.
+- Keep deck state in memory while the app runs and persist it to versioned LocalStorage.
 - Require a non-empty trimmed name.
 - Trap keyboard focus in the modal, close on Escape, and return focus to the opener when it closes.
 - Add deck to sidebar; select to switch active deck.
@@ -24,7 +24,7 @@
 
 ## Card CRUD + Flip Animation
 - “New Card” button opens modal with “Front” and “Back” fields.
-- Keep cards in the in-memory deck array for this implementation phase.
+- Keep cards in the in-memory deck array while the app runs and persist them with their deck.
 - List/preview cards in the deck and cycle through them in Study mode.
 - Implement create, edit, and delete card actions with delegated events and unique `cardId` values.
 - Trap modal focus, close on Escape, and return focus to the opener.
@@ -36,3 +36,10 @@
 - Keyboard support while studying: Space (flip), ArrowLeft/Right (previous/next).
 - Exiting study mode removes its keyboard listener; switching decks also ends the active study session.
 - Optionally randomize order per session.
+
+## Persistence & Search
+- Implement versioned `loadState()` and `saveState()` helpers in `utils/storage.js`.
+- Safely fall back to the starter state and report invalid or unreadable stored data.
+- Restore state on reload (including last active deck).
+- Debounce case-insensitive front/back search in the active deck by 300ms and show the match count.
+- Limit study navigation to matching cards while a search is active.

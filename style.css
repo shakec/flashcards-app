@@ -175,6 +175,11 @@ button:focus-visible {
     font-weight: 600;
 }
 
+.search-match-count {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
 input[type="search"] {
     width: 100%;
     min-width: 0;

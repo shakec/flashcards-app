@@ -1,15 +1,6 @@
 import { openDeckNameModal } from "./components/new-deck-modal.js";
 import { openCardModal } from "./components/new-card-modal.js";
-
-const DEFAULT_DECKS = [{
-    id: "getting-started",
-    name: "Getting Started",
-    cards: [{
-        cardId: "welcome-card",
-        front: "What would you like to learn?",
-        back: "Your answer goes here."
-    }]
-}];
+import { loadState, saveState } from "./utils/storage.js";
 
 const deckList = document.querySelector("#deck-list");
 const newDeckButton = document.querySelector("#new-deck-button");
@@ -24,20 +15,60 @@ const backFace = document.querySelector(".card-back");
 const newCardButton = document.querySelector("#new-card-button");
 const enterStudyButton = document.querySelector("#enter-study-button");
 const exitStudyButton = document.querySelector("#exit-study-button");
+const cardSearch = document.querySelector("#card-search");
+const searchMatchCount = document.querySelector("#search-match-count");
 const flipCardButton = document.querySelector("#flip-card-button");
 const previousCardButton = main.querySelector('[data-study-action="previous"]');
 const nextCardButton = main.querySelector('[data-study-action="next"]');
 const cardPosition = document.querySelector("#card-position");
 const appStatus = document.querySelector("#app-status");
 
-let decks = DEFAULT_DECKS.map((deck) => ({
-    ...deck,
-    cards: deck.cards.map((card) => ({ ...card }))
-}));
-let activeDeckId = decks[0]?.id ?? null;
+const initialState = loadState();
+let decks = initialState.decks;
+let activeDeckId = initialState.activeDeckId;
 let currentCardIndex = 0;
 let isFlipped = false;
 let studyModeCleanup = null;
+let searchQuery = "";
+let searchTimer = null;
+
+function getVisibleCards(deck) {
+    if (!deck) {
+        return [];
+    }
+
+    const query = searchQuery.toLowerCase();
+    return query
+        ? deck.cards.filter((card) =>
+            card.front.toLowerCase().includes(query) ||
+            card.back.toLowerCase().includes(query)
+        )
+        : deck.cards;
+}
+
+function renderSearchMatchCount() {
+    const deck = decks.find((item) => item.id === activeDeckId);
+    const count = getVisibleCards(deck).length;
+    searchMatchCount.textContent = `${count} ${count === 1 ? "match" : "matches"}`;
+}
+
+function clearSearch() {
+    if (searchTimer !== null) {
+        window.clearTimeout(searchTimer);
+        searchTimer = null;
+    }
+    searchQuery = "";
+    cardSearch.value = "";
+}
+
+function applySearch() {
+    searchTimer = null;
+    searchQuery = cardSearch.value.trim().toLowerCase();
+    currentCardIndex = 0;
+    isFlipped = false;
+    renderSearchMatchCount();
+    renderStudyCard();
+}
 
 function renderDeckList() {
     deckList.replaceChildren();
@@ -126,7 +157,10 @@ function renderCardActions(card) {
 
 function renderStudyCard() {
     const deck = decks.find((item) => item.id === activeDeckId);
-    const cards = deck?.cards ?? [];
+    const cards = getVisibleCards(deck);
+    if (currentCardIndex >= cards.length) {
+        currentCardIndex = Math.max(0, cards.length - 1);
+    }
     const card = cards[currentCardIndex];
 
     isFlipped = Boolean(card) && isFlipped;
@@ -141,11 +175,19 @@ function renderStudyCard() {
 
     if (!card) {
         currentCardIndex = 0;
-        frontText.textContent = deck
-            ? "This deck does not have any cards yet."
-            : "Create a deck to get started.";
-        backText.textContent = deck ? "Add a card to start studying." : "Cards will appear here.";
-        cardPosition.textContent = "No cards";
+        if (!deck) {
+            frontText.textContent = "Create a deck to get started.";
+            backText.textContent = "Cards will appear here.";
+            cardPosition.textContent = "No cards";
+        } else if (deck.cards.length === 0) {
+            frontText.textContent = "This deck does not have any cards yet.";
+            backText.textContent = "Add a card to start studying.";
+            cardPosition.textContent = "No cards";
+        } else {
+            frontText.textContent = "No cards match this search.";
+            backText.textContent = "Try a different keyword or clear your search.";
+            cardPosition.textContent = "No matches";
+        }
         renderCardActions(null);
         return;
     }
@@ -159,12 +201,15 @@ function renderStudyCard() {
 function render() {
     renderDeckList();
     renderDeckView();
+    renderSearchMatchCount();
     renderStudyCard();
 }
 
 function saveAndRender(statusMessage) {
     render();
-    appStatus.textContent = statusMessage;
+    appStatus.textContent = saveState({ decks, activeDeckId })
+        ? statusMessage
+        : "Changes could not be saved to this browser.";
 }
 
 function selectDeck(deckId) {
@@ -173,6 +218,9 @@ function selectDeck(deckId) {
     }
     if (studyModeCleanup) {
         exitStudyMode(false);
+    }
+    if (deckId !== activeDeckId) {
+        clearSearch();
     }
     activeDeckId = deckId;
     currentCardIndex = 0;
@@ -191,6 +239,7 @@ async function createDeck() {
         exitStudyMode(false);
     }
 
+    clearSearch();
     const deck = {
         id: crypto.randomUUID(),
         name,
@@ -237,6 +286,7 @@ function deleteDeck(deckId) {
         activeDeckId = decks[0]?.id ?? null;
         currentCardIndex = 0;
         isFlipped = false;
+        clearSearch();
     }
     saveAndRender(`Deleted ${deck.name}.`);
 }
@@ -263,6 +313,7 @@ async function createCard() {
 
     const card = { cardId: createUniqueCardId(), ...cardText };
     deck.cards.push(card);
+    clearSearch();
     currentCardIndex = deck.cards.length - 1;
     isFlipped = false;
     saveAndRender("Card created.");
@@ -287,6 +338,7 @@ async function editCard(cardId) {
 
     card.front = cardText.front;
     card.back = cardText.back;
+    currentCardIndex = 0;
     isFlipped = false;
     saveAndRender("Card updated.");
 }
@@ -308,7 +360,7 @@ function deleteCard(cardId) {
 
 function moveCard(direction) {
     const deck = decks.find((item) => item.id === activeDeckId);
-    const cardCount = deck?.cards.length ?? 0;
+    const cardCount = getVisibleCards(deck).length;
     if (cardCount < 2) {
         return;
     }
@@ -320,7 +372,7 @@ function moveCard(direction) {
 
 function flipCurrentCard() {
     const deck = decks.find((item) => item.id === activeDeckId);
-    if (!deck?.cards[currentCardIndex]) {
+    if (!getVisibleCards(deck)[currentCardIndex]) {
         return;
     }
 
@@ -335,6 +387,9 @@ function enterStudyMode(deckId) {
     }
 
     studyModeCleanup?.();
+    if (activeDeckId !== deckId) {
+        clearSearch();
+    }
     activeDeckId = deckId;
     currentCardIndex = 0;
     isFlipped = false;
@@ -363,9 +418,8 @@ function enterStudyMode(deckId) {
 
     window.addEventListener("keydown", handleStudyKeydown);
     studyModeCleanup = () => window.removeEventListener("keydown", handleStudyKeydown);
-    render();
+    saveAndRender(`Studying ${deck.name}.`);
     studyCard.focus();
-    appStatus.textContent = `Studying ${deck.name}.`;
 }
 
 function exitStudyMode(returnFocus = true) {
@@ -412,6 +466,13 @@ main.addEventListener("click", (event) => {
     } else if (button.dataset.studyMode === "exit") {
         exitStudyMode();
     }
+});
+
+cardSearch.addEventListener("input", () => {
+    if (searchTimer !== null) {
+        window.clearTimeout(searchTimer);
+    }
+    searchTimer = window.setTimeout(applySearch, 300);
 });
 
 newDeckButton.addEventListener("click", () => {

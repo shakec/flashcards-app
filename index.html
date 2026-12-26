@@ -26,7 +26,8 @@
         <div class="deck-toolbar" role="group" aria-label="Deck tools">
             <label class="search-field" for="card-search">
                 <span>Search this deck</span>
-                <input id="card-search" type="search" placeholder="Search cards">
+                <input id="card-search" type="search" placeholder="Search cards" aria-describedby="search-match-count">
+                <output id="search-match-count" class="search-match-count" role="status" aria-live="polite">1 match</output>
             </label>
             <button class="tool-button" type="button">Shuffle</button>
             <button id="enter-study-button" class="tool-button" type="button" data-study-mode="enter">Study</button>
