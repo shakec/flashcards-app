@@ -1,5 +1,6 @@
 import { openDeckNameModal } from "./components/new-deck-modal.js";
 import { openCardModal } from "./components/new-card-modal.js";
+import { createEmptyState } from "./components/empty-state.js";
 import { loadState, saveState } from "./utils/storage.js";
 
 const deckList = document.querySelector("#deck-list");
@@ -12,7 +13,9 @@ const frontText = document.querySelector("#card-front");
 const backText = document.querySelector("#card-back");
 const frontFace = document.querySelector(".card-front");
 const backFace = document.querySelector(".card-back");
+const cardEmptyState = document.querySelector("#card-empty-state");
 const newCardButton = document.querySelector("#new-card-button");
+const shuffleButton = document.querySelector("#shuffle-button");
 const enterStudyButton = document.querySelector("#enter-study-button");
 const exitStudyButton = document.querySelector("#exit-study-button");
 const cardSearch = document.querySelector("#card-search");
@@ -66,6 +69,7 @@ function applySearch() {
     searchQuery = cardSearch.value.trim().toLowerCase();
     currentCardIndex = 0;
     isFlipped = false;
+    renderDeckView();
     renderSearchMatchCount();
     renderStudyCard();
 }
@@ -81,6 +85,7 @@ function renderDeckList() {
         link.className = "deck-link";
         link.href = "#cards";
         link.textContent = deck.name;
+        link.dataset.focusKey = `select-deck-${deck.id}`;
         if (deck.id === activeDeckId) {
             link.setAttribute("aria-current", "page");
         }
@@ -117,11 +122,19 @@ function renderDeckList() {
 
 function renderDeckView() {
     const deck = decks.find((item) => item.id === activeDeckId);
-    enterStudyButton.disabled = !deck;
+    const hasStudyCards = getVisibleCards(deck).length > 0;
+    enterStudyButton.disabled = !hasStudyCards;
     enterStudyButton.hidden = Boolean(studyModeCleanup);
     exitStudyButton.hidden = !studyModeCleanup;
+    newCardButton.disabled = !deck;
+    cardSearch.disabled = !deck;
+    shuffleButton.disabled = !deck || deck.cards.length < 2;
+    shuffleButton.setAttribute(
+        "aria-label",
+        deck ? `Shuffle cards in ${deck.name}` : "Shuffle cards"
+    );
     if (!deck) {
-        deckTitle.textContent = "No deck selected";
+        deckTitle.textContent = decks.length === 0 ? "Your flashcards" : "No deck selected";
         return;
     }
 
@@ -163,10 +176,13 @@ function renderStudyCard() {
     }
     const card = cards[currentCardIndex];
 
+    studyCard.hidden = !card;
+    studyCard.tabIndex = card ? 0 : -1;
+    cardEmptyState.hidden = Boolean(card);
     isFlipped = Boolean(card) && isFlipped;
     studyCard.classList.toggle("is-flipped", isFlipped);
     flipCardButton.setAttribute("aria-pressed", String(isFlipped));
-    flipCardButton.setAttribute("aria-label", isFlipped ? "Show front" : "Show back");
+    flipCardButton.setAttribute("aria-label", "Flip card");
     frontFace.setAttribute("aria-hidden", String(isFlipped));
     backFace.setAttribute("aria-hidden", String(!isFlipped));
     previousCardButton.disabled = cards.length < 2;
@@ -176,25 +192,48 @@ function renderStudyCard() {
     if (!card) {
         currentCardIndex = 0;
         if (!deck) {
-            frontText.textContent = "Create a deck to get started.";
-            backText.textContent = "Cards will appear here.";
             cardPosition.textContent = "No cards";
+            cardEmptyState.replaceChildren(createEmptyState({
+                icon: "decks",
+                title: decks.length === 0 ? "No decks yet" : "No deck selected",
+                description: decks.length === 0
+                    ? "Create a deck to organize your flashcards."
+                    : "Select a deck from the sidebar to view its cards.",
+                actionLabel: decks.length === 0 ? "Create your first deck" : undefined,
+                onAction: decks.length === 0 ? () => void createDeck() : undefined
+            }));
         } else if (deck.cards.length === 0) {
-            frontText.textContent = "This deck does not have any cards yet.";
-            backText.textContent = "Add a card to start studying.";
             cardPosition.textContent = "No cards";
+            cardEmptyState.replaceChildren(createEmptyState({
+                icon: "cards",
+                title: "No cards in this deck yet",
+                description: "Add a card to start studying this deck.",
+                actionLabel: "Add your first card",
+                actionFocusKey: "new-card-button",
+                onAction: () => void createCard()
+            }));
         } else {
-            frontText.textContent = "No cards match this search.";
-            backText.textContent = "Try a different keyword or clear your search.";
             cardPosition.textContent = "No matches";
+            cardEmptyState.replaceChildren(createEmptyState({
+                icon: "search",
+                title: "No cards found",
+                description: "Try a different keyword or clear your search.",
+                actionLabel: "Clear search",
+                onAction: () => {
+                    clearSearch();
+                    applySearch();
+                    cardSearch.focus();
+                }
+            }));
         }
         renderCardActions(null);
         return;
     }
 
+    cardEmptyState.replaceChildren();
     frontText.textContent = card.front;
     backText.textContent = card.back;
-    cardPosition.textContent = `Card ${currentCardIndex + 1} of ${cards.length}`;
+    cardPosition.textContent = `Card ${currentCardIndex + 1} of ${cards.length}. ${isFlipped ? "Back" : "Front"}`;
     renderCardActions(card);
 }
 
@@ -212,6 +251,12 @@ function saveAndRender(statusMessage) {
         : "Changes could not be saved to this browser.";
 }
 
+function focusActiveDeckOrNewDeck() {
+    const activeDeckLink = [...deckList.querySelectorAll(".deck-link")]
+        .find((link) => link.getAttribute("aria-current") === "page");
+    (activeDeckLink ?? newDeckButton).focus();
+}
+
 function selectDeck(deckId) {
     if (!decks.some((deck) => deck.id === deckId)) {
         return;
@@ -227,6 +272,7 @@ function selectDeck(deckId) {
     isFlipped = false;
     const deck = decks.find((item) => item.id === activeDeckId);
     saveAndRender(`Selected ${deck.name}.`);
+    focusActiveDeckOrNewDeck();
 }
 
 async function createDeck() {
@@ -250,6 +296,7 @@ async function createDeck() {
     currentCardIndex = 0;
     isFlipped = false;
     saveAndRender(`Created ${name}.`);
+    focusActiveDeckOrNewDeck();
 }
 
 async function renameDeck(deckId) {
@@ -289,6 +336,7 @@ function deleteDeck(deckId) {
         clearSearch();
     }
     saveAndRender(`Deleted ${deck.name}.`);
+    focusActiveDeckOrNewDeck();
 }
 
 function createUniqueCardId() {
@@ -317,6 +365,7 @@ async function createCard() {
     currentCardIndex = deck.cards.length - 1;
     isFlipped = false;
     saveAndRender("Card created.");
+    newCardButton.focus();
 }
 
 async function editCard(cardId) {
@@ -370,6 +419,22 @@ function moveCard(direction) {
     renderStudyCard();
 }
 
+function shuffleDeck() {
+    const deck = decks.find((item) => item.id === activeDeckId);
+    if (!deck || deck.cards.length < 2) {
+        return;
+    }
+
+    for (let index = deck.cards.length - 1; index > 0; index -= 1) {
+        const otherIndex = Math.floor(Math.random() * (index + 1));
+        [deck.cards[index], deck.cards[otherIndex]] = [deck.cards[otherIndex], deck.cards[index]];
+    }
+    currentCardIndex = 0;
+    isFlipped = false;
+    saveAndRender(`Shuffled cards in ${deck.name}.`);
+    shuffleButton.focus();
+}
+
 function flipCurrentCard() {
     const deck = decks.find((item) => item.id === activeDeckId);
     if (!getVisibleCards(deck)[currentCardIndex]) {
@@ -382,7 +447,7 @@ function flipCurrentCard() {
 
 function enterStudyMode(deckId) {
     const deck = decks.find((item) => item.id === deckId);
-    if (!deck) {
+    if (!deck || getVisibleCards(deck).length === 0) {
         return;
     }
 
@@ -433,7 +498,13 @@ function exitStudyMode(returnFocus = true) {
     render();
     appStatus.textContent = "Exited study mode.";
     if (returnFocus) {
-        enterStudyButton.focus();
+        if (!enterStudyButton.disabled) {
+            enterStudyButton.focus();
+        } else if (!cardSearch.disabled) {
+            cardSearch.focus();
+        } else {
+            newDeckButton.focus();
+        }
     }
 }
 
@@ -443,13 +514,15 @@ main.addEventListener("click", (event) => {
     }
 
     const button = event.target.closest(
-        "button[data-card-action], button[data-study-action], button[data-study-mode]"
+        "button[data-card-action], button[data-deck-action], button[data-study-action], button[data-study-mode]"
     );
     if (!(button instanceof HTMLButtonElement) || !main.contains(button)) {
         return;
     }
 
-    if (button.dataset.cardAction === "create") {
+    if (button.dataset.deckAction === "shuffle") {
+        shuffleDeck();
+    } else if (button.dataset.cardAction === "create") {
         void createCard();
     } else if (button.dataset.cardAction === "edit") {
         void editCard(button.dataset.cardId);

@@ -43,3 +43,13 @@
 - Restore state on reload (including last active deck).
 - Debounce case-insensitive front/back search in the active deck by 300ms and show the match count.
 - Limit study navigation to matching cards while a search is active.
+
+## QA & Polish
+- Accessibility: labels on inputs; buttons have discernible text; visible focus styles.
+- Provide a skip link to the main content and correctly labeled semantic landmarks.
+- Keep labelable controls outside other labels; expose changing search/card status accessibly.
+- Preserve or deliberately move keyboard focus after selection, deletion, modal close, and empty-state actions.
+- Empty states use decorative, screen-reader-hidden icons with clear headings, instructions, and relevant actions for no decks, empty decks, and no search matches.
+- Empty-state and study controls are unavailable when their action cannot be performed.
+- Error handling: invalid inputs, empty deck name, etc.
+- Basic theming: CSS variables; prefers dark mode.

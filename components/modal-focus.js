@@ -19,7 +19,11 @@ export function attachModalFocus(dialog) {
 
         const focusableElements = [...dialog.querySelectorAll(
             'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
-        )];
+        )].filter((element) =>
+            element instanceof HTMLElement &&
+            !element.matches("[hidden], [aria-hidden='true'], :disabled") &&
+            element.getClientRects().length > 0
+        );
         const first = focusableElements[0];
         const last = focusableElements[focusableElements.length - 1];
 
@@ -55,7 +59,7 @@ export function attachModalFocus(dialog) {
             }
 
             const fallback = document.querySelector('.deck-link[aria-current="page"]')
-                ?? document.querySelector("#new-card-button")
+                ?? document.querySelector("#new-card-button:not(:disabled)")
                 ?? document.querySelector("#new-deck-button");
             fallback?.focus();
         }, 0);

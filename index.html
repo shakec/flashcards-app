@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flashcards App</title>
     <link rel="stylesheet" href="style.css">
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app.js" defer></script>
 </head>
 <body>
+    <a class="skip-link" href="#cards">Skip to flashcards</a>
     <header>
         <h1>Flashcards</h1>
     </header>
@@ -21,18 +22,18 @@
         <p id="app-status" class="app-status" role="status" aria-live="polite"></p>
     </aside>
 
-    <main id="cards">
+    <main id="cards" tabindex="-1" aria-labelledby="deck-title">
         <h2 id="deck-title">Getting Started</h2>
         <div class="deck-toolbar" role="group" aria-label="Deck tools">
-            <label class="search-field" for="card-search">
-                <span>Search this deck</span>
-                <input id="card-search" type="search" placeholder="Search cards" aria-describedby="search-match-count">
+            <div class="search-field">
+                <label for="card-search">Search this deck</label>
+                <input id="card-search" type="search" placeholder="Search cards" aria-describedby="search-match-count" aria-controls="study-card card-empty-state">
                 <output id="search-match-count" class="search-match-count" role="status" aria-live="polite">1 match</output>
-            </label>
-            <button class="tool-button" type="button">Shuffle</button>
+            </div>
+            <button id="shuffle-button" class="tool-button" type="button" data-deck-action="shuffle" aria-controls="study-card">Shuffle</button>
             <button id="enter-study-button" class="tool-button" type="button" data-study-mode="enter">Study</button>
             <button id="exit-study-button" class="tool-button" type="button" data-study-mode="exit" hidden>Exit study</button>
-            <button id="new-card-button" class="tool-button primary" type="button" data-card-action="create">New Card</button>
+            <button id="new-card-button" class="tool-button primary" type="button" data-card-action="create" data-focus-key="new-card-button">New Card</button>
         </div>
 
         <div class="card-scene">
@@ -46,14 +47,15 @@
                     <p id="card-back">Your answer goes here.</p>
                 </section>
             </article>
+            <div id="card-empty-state" hidden></div>
         </div>
 
         <div id="card-actions" class="card-actions" role="group" aria-label="Current card actions" hidden></div>
         <div class="card-controls" role="group" aria-label="Card controls">
-            <button class="tool-button" type="button" data-study-action="previous" disabled>Previous</button>
-            <button id="flip-card-button" class="tool-button primary" type="button" data-study-action="flip" aria-label="Show back" aria-pressed="false" disabled>Flip</button>
-            <button class="tool-button" type="button" data-study-action="next" disabled>Next</button>
-            <p id="card-position" class="card-position" aria-live="polite"></p>
+            <button class="tool-button" type="button" data-study-action="previous" aria-controls="study-card" disabled>Previous</button>
+            <button id="flip-card-button" class="tool-button primary" type="button" data-study-action="flip" aria-label="Flip card" aria-controls="study-card" aria-pressed="false" disabled>Flip</button>
+            <button class="tool-button" type="button" data-study-action="next" aria-controls="study-card" disabled>Next</button>
+            <p id="card-position" class="card-position" role="status" aria-live="polite" aria-atomic="true"></p>
         </div>
     </main>
 
