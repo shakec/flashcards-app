@@ -8,7 +8,8 @@
 
 ## Base UI & Layout
 - Responsive layout uses CSS variables and a grid with a fixed-width desktop sidebar, fluid main area, and mobile stack without horizontal overflow.
-- Support light and dark system color preferences; provide visible keyboard focus styles for links and buttons.
+- Support light and dark system color preferences and an accessible manual theme toggle that persists the user's override; follow the system preference until overridden.
+- Provide visible keyboard focus styles for links and buttons.
 - Include a "New Deck" button in the deck sidebar.
 - Each deck view includes its title, search/shuffle/New Card toolbar, front/back card display, and previous/next/flip controls.
 - Visually and accessibly highlight the selected deck; provide brief usage instructions in the footer.
@@ -20,6 +21,7 @@
 - Require a non-empty trimmed name.
 - Trap keyboard focus in the modal, close on Escape, and return focus to the opener when it closes.
 - Add deck to sidebar; select to switch active deck.
+- Place rename and delete actions beside the selected deck title, outside the sidebar navigation.
 - Edit deck name and delete deck (confirm dialog).
 
 ## Card CRUD + Flip Animation

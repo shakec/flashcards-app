@@ -51,7 +51,7 @@ export function createEmptyState({ icon, title, description, actionLabel, action
 
     if (actionLabel && onAction) {
         const action = document.createElement("button");
-        action.className = "tool-button primary";
+        action.className = "toggle-button primary";
         action.type = "button";
         action.textContent = actionLabel;
         if (actionFocusKey) {

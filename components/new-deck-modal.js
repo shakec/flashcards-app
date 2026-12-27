@@ -15,8 +15,8 @@ export function openDeckNameModal({
                 <label for="deck-name-input">Deck name</label>
                 <input id="deck-name-input" name="deckName" type="text" maxlength="80" required autofocus>
                 <div class="deck-dialog-actions">
-                    <button class="tool-button" type="button" data-cancel>Cancel</button>
-                    <button class="tool-button primary" type="submit"></button>
+                    <button class="toggle-button" type="button" data-cancel>Cancel</button>
+                    <button class="toggle-button primary" type="submit"></button>
                 </div>
             </form>
         `;

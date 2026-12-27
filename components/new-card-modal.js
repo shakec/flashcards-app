@@ -18,8 +18,8 @@ export function openCardModal({
                 <label for="card-back-input">Back</label>
                 <textarea id="card-back-input" name="back" required></textarea>
                 <div class="deck-dialog-actions">
-                    <button class="tool-button" type="button" data-cancel>Cancel</button>
-                    <button class="tool-button primary" type="submit"></button>
+                    <button class="toggle-button" type="button" data-cancel>Cancel</button>
+                    <button class="toggle-button primary" type="submit"></button>
                 </div>
             </form>
         `;

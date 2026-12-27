@@ -6,6 +6,8 @@ import { loadState, saveState } from "./utils/storage.js";
 const deckList = document.querySelector("#deck-list");
 const newDeckButton = document.querySelector("#new-deck-button");
 const deckTitle = document.querySelector("#deck-title");
+const renameDeckButton = document.querySelector("#rename-deck-button");
+const deleteDeckButton = document.querySelector("#delete-deck-button");
 const main = document.querySelector("main");
 const studyCard = document.querySelector("#study-card");
 const cardActions = document.querySelector("#card-actions");
@@ -25,6 +27,51 @@ const previousCardButton = main.querySelector('[data-study-action="previous"]');
 const nextCardButton = main.querySelector('[data-study-action="next"]');
 const cardPosition = document.querySelector("#card-position");
 const appStatus = document.querySelector("#app-status");
+const themeToggle = document.querySelector("#theme-toggle");
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+function loadThemePreference() {
+    try {
+        const preference = window.localStorage.getItem("flashcards.theme");
+        if (preference === null || preference === "light" || preference === "dark") {
+            return preference;
+        }
+        console.error("Ignoring invalid saved theme preference.");
+        return null;
+    } catch (error) {
+        console.error("Unable to read saved theme preference; using the system setting.", error);
+        return null;
+    }
+}
+
+let themePreference = loadThemePreference();
+
+function applyTheme() {
+    if (themePreference === null) {
+        delete document.documentElement.dataset.theme;
+    } else {
+        document.documentElement.dataset.theme = themePreference;
+    }
+    const isDark = themePreference
+        ? themePreference === "dark"
+        : systemTheme.matches;
+    themeToggle.textContent = `Switch to ${isDark ? "light" : "dark"} mode`;
+}
+
+function toggleTheme() {
+    const currentTheme = themePreference
+        ?? (systemTheme.matches ? "dark" : "light");
+    themePreference = currentTheme === "dark" ? "light" : "dark";
+    applyTheme();
+
+    try {
+        window.localStorage.setItem("flashcards.theme", themePreference);
+        appStatus.textContent = `${themePreference === "dark" ? "Dark" : "Light"} mode enabled.`;
+    } catch (error) {
+        console.error("Unable to save theme preference.", error);
+        appStatus.textContent = "Theme changed, but the preference could not be saved.";
+    }
+}
 
 const initialState = loadState();
 let decks = initialState.decks;
@@ -94,28 +141,7 @@ function renderDeckList() {
             selectDeck(deck.id);
         });
 
-        const actions = document.createElement("div");
-        actions.className = "deck-actions";
-
-        const renameButton = document.createElement("button");
-        renameButton.className = "deck-action";
-        renameButton.type = "button";
-        renameButton.textContent = "Rename";
-        renameButton.dataset.focusKey = `rename-deck-${deck.id}`;
-        renameButton.setAttribute("aria-label", `Rename ${deck.name}`);
-        renameButton.addEventListener("click", () => {
-            void renameDeck(deck.id);
-        });
-
-        const deleteButton = document.createElement("button");
-        deleteButton.className = "deck-action";
-        deleteButton.type = "button";
-        deleteButton.textContent = "Delete";
-        deleteButton.setAttribute("aria-label", `Delete ${deck.name}`);
-        deleteButton.addEventListener("click", () => deleteDeck(deck.id));
-
-        actions.append(renameButton, deleteButton);
-        item.append(link, actions);
+        item.append(link);
         deckList.append(item);
     }
 }
@@ -127,11 +153,21 @@ function renderDeckView() {
     enterStudyButton.hidden = Boolean(studyModeCleanup);
     exitStudyButton.hidden = !studyModeCleanup;
     newCardButton.disabled = !deck;
+    renameDeckButton.disabled = !deck;
+    deleteDeckButton.disabled = !deck;
     cardSearch.disabled = !deck;
     shuffleButton.disabled = !deck || deck.cards.length < 2;
     shuffleButton.setAttribute(
         "aria-label",
         deck ? `Shuffle cards in ${deck.name}` : "Shuffle cards"
+    );
+    renameDeckButton.setAttribute(
+        "aria-label",
+        deck ? `Rename ${deck.name}` : "Rename deck"
+    );
+    deleteDeckButton.setAttribute(
+        "aria-label",
+        deck ? `Delete ${deck.name}` : "Delete deck"
     );
     if (!deck) {
         deckTitle.textContent = decks.length === 0 ? "Your flashcards" : "No deck selected";
@@ -149,7 +185,7 @@ function renderCardActions(card) {
     }
 
     const editButton = document.createElement("button");
-    editButton.className = "tool-button";
+    editButton.className = "toggle-button";
     editButton.type = "button";
     editButton.textContent = "Edit Card";
     editButton.dataset.cardAction = "edit";
@@ -158,7 +194,7 @@ function renderCardActions(card) {
     editButton.setAttribute("aria-label", `Edit card ${currentCardIndex + 1}`);
 
     const deleteButton = document.createElement("button");
-    deleteButton.className = "tool-button";
+    deleteButton.className = "toggle-button";
     deleteButton.type = "button";
     deleteButton.textContent = "Delete Card";
     deleteButton.dataset.cardAction = "delete";
@@ -522,6 +558,10 @@ main.addEventListener("click", (event) => {
 
     if (button.dataset.deckAction === "shuffle") {
         shuffleDeck();
+    } else if (button.dataset.deckAction === "rename" && activeDeckId) {
+        void renameDeck(activeDeckId);
+    } else if (button.dataset.deckAction === "delete" && activeDeckId) {
+        deleteDeck(activeDeckId);
     } else if (button.dataset.cardAction === "create") {
         void createCard();
     } else if (button.dataset.cardAction === "edit") {
@@ -552,4 +592,12 @@ newDeckButton.addEventListener("click", () => {
     void createDeck();
 });
 
+themeToggle.addEventListener("click", toggleTheme);
+systemTheme.addEventListener("change", () => {
+    if (themePreference === null) {
+        applyTheme();
+    }
+});
+
+applyTheme();
 render();

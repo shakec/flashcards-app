@@ -8,8 +8,10 @@
     <script type="module" src="app.js" defer></script>
 </head>
 <body>
+    <a class="skip-link" href="#cards">Skip to flashcards</a>
     <header>
         <h1>Flashcards</h1>
+        <button id="theme-toggle" class="toggle-button" type="button">Switch to dark mode</button>
     </header>
 
     <aside aria-labelledby="decks-heading">
@@ -22,17 +24,23 @@
     </aside>
 
     <main id="cards" tabindex="-1" aria-labelledby="deck-title">
-        <h2 id="deck-title">Getting Started</h2>
+        <div class="deck-heading">
+            <h2 id="deck-title">Getting Started</h2>
+            <div class="deck-heading-actions" role="group" aria-label="Selected deck actions">
+                <button id="rename-deck-button" class="toggle-button" type="button" data-deck-action="rename" disabled>Rename</button>
+                <button id="delete-deck-button" class="toggle-button" type="button" data-deck-action="delete" disabled>Delete</button>
+            </div>
+        </div>
         <div class="deck-toolbar" role="group" aria-label="Deck tools">
             <div class="search-field">
                 <label for="card-search">Search this deck</label>
                 <input id="card-search" type="search" placeholder="Search cards" aria-describedby="search-match-count" aria-controls="study-card card-empty-state">
                 <output id="search-match-count" class="search-match-count" role="status" aria-live="polite">1 match</output>
             </div>
-            <button id="shuffle-button" class="tool-button" type="button" data-deck-action="shuffle" aria-controls="study-card">Shuffle</button>
-            <button id="enter-study-button" class="tool-button" type="button" data-study-mode="enter">Study</button>
-            <button id="exit-study-button" class="tool-button" type="button" data-study-mode="exit" hidden>Exit study</button>
-            <button id="new-card-button" class="tool-button primary" type="button" data-card-action="create" data-focus-key="new-card-button">New Card</button>
+            <button id="shuffle-button" class="toggle-button" type="button" data-deck-action="shuffle" aria-controls="study-card">Shuffle</button>
+            <button id="enter-study-button" class="toggle-button" type="button" data-study-mode="enter" aria-label="Study mode">Study</button>
+            <button id="exit-study-button" class="toggle-button" type="button" data-study-mode="exit" aria-label="exit study mode" hidden>Exit study</button>
+            <button id="new-card-button" class="toggle-button primary" type="button" data-card-action="create" data-focus-key="new-card-button">New Card</button>
         </div>
 
         <div class="card-scene">
@@ -51,9 +59,9 @@
 
         <div id="card-actions" class="card-actions" role="group" aria-label="Current card actions" hidden></div>
         <div class="card-controls" role="group" aria-label="Card controls">
-            <button class="tool-button" type="button" data-study-action="previous" aria-controls="study-card" disabled>Previous</button>
-            <button id="flip-card-button" class="tool-button primary" type="button" data-study-action="flip" aria-label="Flip card" aria-controls="study-card" aria-pressed="false" disabled>Flip</button>
-            <button class="tool-button" type="button" data-study-action="next" aria-controls="study-card" disabled>Next</button>
+            <button class="toggle-button" type="button" data-study-action="previous" aria-controls="study-card" disabled>Previous</button>
+            <button id="flip-card-button" class="toggle-button primary" type="button" data-study-action="flip" aria-label="Flip card" aria-controls="study-card" aria-pressed="false" disabled>Flip</button>
+            <button class="toggle-button" type="button" data-study-action="next" aria-controls="study-card" disabled>Next</button>
             <p id="card-position" class="card-position" role="status" aria-live="polite" aria-atomic="true"></p>
         </div>
     </main>

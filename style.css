@@ -63,7 +63,11 @@ footer {
 }
 
 header {
+    display: flex;
     grid-area: header;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
 }
@@ -112,25 +116,6 @@ aside ul {
     color: var(--color-selected-text);
     background: var(--color-selected-deck);
     font-weight: 600;
-}
-
-.deck-actions {
-    display: flex;
-    gap: 0.25rem;
-}
-
-.deck-action {
-    padding: 0.25rem;
-    color: var(--color-muted);
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    font-size: 0.75rem;
-}
-
-.deck-action:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
 }
 
 .app-status {
@@ -212,7 +197,7 @@ input:focus-visible {
     outline-offset: 2px;
 }
 
-.tool-button {
+.toggle-button {
     min-height: 2.75rem;
     padding: var(--space-1) var(--space-2);
     color: var(--color-text);
@@ -223,17 +208,17 @@ input:focus-visible {
     white-space: nowrap;
 }
 
-.tool-button:hover {
+.toggle-button:hover {
     background: var(--color-sidebar);
 }
 
-.tool-button.primary {
+.toggle-button.primary {
     color: var(--color-accent-text);
     background: var(--color-accent);
     border-color: var(--color-accent);
 }
 
-.tool-button.primary:hover {
+.toggle-button.primary:hover {
     filter: brightness(0.92);
 }
 
@@ -297,6 +282,26 @@ main {
 
 main h2 {
     font-size: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.deck-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    max-width: 64rem;
+    margin-bottom: var(--space-3);
+}
+
+.deck-heading h2 {
+    margin: 0;
+}
+
+.deck-heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
 }
 
 main:focus-visible {
@@ -427,8 +432,26 @@ footer p {
     margin: 0;
 }
 
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-page: #121722;
+    --color-surface: #1b2432;
+    --color-sidebar: #17202c;
+    --color-text: #e8edf6;
+    --color-muted: #aab6c8;
+    --color-accent: #8aaeff;
+    --color-accent-text: #101a2b;
+    --color-border: #334155;
+    --color-selected-deck: #293b5a;
+    --color-selected-text: #e8edf6;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme]) {
         color-scheme: dark;
         --color-page: #121722;
         --color-surface: #1b2432;
