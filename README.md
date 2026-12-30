@@ -11,7 +11,7 @@
 - Updated the button toggle class name from `tool-button` to `toggle-button` across all files.
 
 ## One accessibility improvement you added.
-- The WCAG audit came back with a 98% however there was one violation pointed out; one button missing the "Exit study" button didn't have an accessibility name. I updated the HTML, [`button`](./index.html#34)
+- The [WCAG audit](./Resources/Stark%20Accessibility%20Report%20—%20Flashcards%20App.pdf) came back with a 98% however there was one violation pointed out; one button missing the "Exit study" button didn't have an accessibility name. I updated the HTML, [`button`](./index.html#34)
 
 ## What prompt changes improved AI output.
 - Including rephrasing and specific points within the suggested prompts helped, for instance, I prompted it to create the [components](./components/) with the js file and expressed these needed to be exported. Also, I specified that it should be careful to not mismatch ids
